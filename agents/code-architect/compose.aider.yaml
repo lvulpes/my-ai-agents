@@ -14,9 +14,11 @@ services:
     entrypoint: ["aider", "--config", "/config/.aider.conf.yml"]
     environment:
       AIDER_MODEL: ${MODEL:?set MODEL_AIDER in .env or pass --model}
-      # Architect mode editor; also used as the weak model (commit messages, chat summaries)
+      # Architect mode editor and its edit format (editor-diff or editor-whole)
       AIDER_EDITOR_MODEL: ${EDITOR_MODEL_AIDER:-groq/openai/gpt-oss-120b}
-      AIDER_WEAK_MODEL: ${EDITOR_MODEL_AIDER:-groq/openai/gpt-oss-120b}
+      AIDER_EDITOR_EDIT_FORMAT: ${EDITOR_EDIT_FORMAT_AIDER:-editor-diff}
+      # Weak model (commit messages, chat summaries); falls back to the editor
+      AIDER_WEAK_MODEL: ${WEAK_MODEL_AIDER:-${EDITOR_MODEL_AIDER:-groq/openai/gpt-oss-120b}}
       # Only the keys of the providers in the model names above are needed
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       GROQ_API_KEY: ${GROQ_API_KEY:-}

@@ -29,7 +29,9 @@ Single-tool jobs have only `compose.yaml`.
 
 **Models.** Model names differ per tool, so a multi-tool job's `.env` sets one per tool: `MODEL_AIDER=`, `MODEL_CLAUDE_CODE=`, `MODEL_GOOSE=`.
 Single-tool jobs use `MODEL=`. `--model` overrides it for one run.
-- aider: in architect mode one model plans (`MODEL_AIDER=`) and a cheaper one writes the edits (`EDITOR_MODEL_AIDER=` in `code-architect`).
+- aider: in architect mode one model plans (`MODEL_AIDER=`) and a cheaper one writes the edits (`EDITOR_MODEL_AIDER=` in `code-architect`,
+  format set by `EDITOR_EDIT_FORMAT_AIDER=`: `editor-diff` or `editor-whole`). A third, weak model writes commit messages and summaries
+  (`WEAK_MODEL_AIDER=`, defaults to the editor).
   Names are `provider/model`, and each provider needs its key in `.env`: `gemini/...` (`GEMINI_*`), `groq/...` (`GROQ_API_KEY`),
   or `openrouter/<vendor>/<model>` (`OPENROUTER_API_KEY`), where one key reaches every OpenRouter model, so planner and editor can be different vendors.
 - claude-code: uses `ANTHROPIC_API_KEY`, or your subscription login when the key is unset. Each job has its own login.
