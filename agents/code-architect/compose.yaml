@@ -12,5 +12,11 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
+    # Your git identity, so the agent can commit as you (no push credentials in here)
+    environment:
+      GIT_AUTHOR_NAME: ${GIT_NAME:?set GIT_NAME in .env}
+      GIT_AUTHOR_EMAIL: ${GIT_EMAIL:?set GIT_EMAIL in .env}
+      GIT_COMMITTER_NAME: ${GIT_NAME}
+      GIT_COMMITTER_EMAIL: ${GIT_EMAIL}
     volumes:
       - ${WORKSPACE_DIR:?set WORKSPACE_DIR in .env}:/work:z

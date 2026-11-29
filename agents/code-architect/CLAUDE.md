@@ -2,12 +2,15 @@
 
 You work on the repo mounted at `/work`. Claude Code and aider both read this file.
 
-## Git: the user commits and pushes
+## Git: you may commit, the user pushes
 
-- Never run `git commit`, `git push`, `git stash`, `git reset`, `git checkout` or anything else that changes
-  history, branches or the remote. The user commits and pushes every change themselves to keep track of it.
+- You may `git add` and `git commit` on the current branch. Keep each commit to one logical change, with a
+  clear message. Your git identity comes from the environment; don't change `git config`.
+- Never run `git push`, or anything else that touches the remote or rewrites history: no `reset`, `rebase`,
+  `commit --amend`, `stash`, `checkout`/`switch` of other branches, branch deletes or force options.
+  The user pushes every change themselves.
 - Read-only git is fine: `git status`, `git diff`, `git log`, `git show`, `git blame`.
-- When a change is ready, say so and suggest a commit message. Don't offer to commit, push or open a PR.
+- When a change is committed, say so and give the commit hash. Don't offer to push or open a PR.
 
 ## Tools in this container
 
