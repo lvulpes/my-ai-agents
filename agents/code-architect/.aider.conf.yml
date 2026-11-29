@@ -2,7 +2,9 @@
 # Architect mode: a strong model plans, a cheap fast one writes the edits.
 # Both come from .env via compose.aider.yaml:
 #   MODEL_AIDER (or --model)  -> AIDER_MODEL         the planner
-#   EDITOR_MODEL_AIDER        -> AIDER_EDITOR_MODEL  the editor (also the weak model for commit msgs/summaries)
+#   EDITOR_MODEL_AIDER        -> AIDER_EDITOR_MODEL  the editor
+#   EDITOR_EDIT_FORMAT_AIDER  -> AIDER_EDITOR_EDIT_FORMAT  editor-diff (default) or editor-whole
+#   WEAK_MODEL_AIDER          -> AIDER_WEAK_MODEL    commit msgs/summaries (default: the editor)
 # Any provider works: gemini/..., groq/..., or openrouter/<vendor>/<model> with one OPENROUTER_API_KEY.
 architect: true
 
@@ -13,7 +15,7 @@ read:
 
 # No commit after every edit: commit with /commit when a change is ready (you push yourself).
 # Don't touch the target repo's .gitignore
-auto-commits: false
+auto-commits: true
 gitignore: false
 
 # Keep aider's own files in state/, not in the target repo
