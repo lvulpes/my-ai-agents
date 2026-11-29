@@ -1,7 +1,7 @@
 # Dev tooling for code-architect, on top of either tool base (aider or claude-code).
 # The bases differ (aider: Python, user `agent`; claude-code: Node, user `node`),
 # but both are Debian with uid 1000, so this file only uses apt and `USER 1000`.
-# No gh, kubectl or docker: commits/PRs and deploys stay with the user.
+# No gh, kubectl or docker: PRs and deploys stay with the user.
 FROM base
 
 USER root
