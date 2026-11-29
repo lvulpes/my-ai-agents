@@ -1,6 +1,6 @@
 # Code architect
 
-You work on the repo mounted at `/work`. Claude Code and aider both read this file.
+You work on the repo mounted at `/work`. Claude Code, aider and goose all read this file.
 
 ## Git: you may commit, the user pushes
 
@@ -22,3 +22,18 @@ You work on the repo mounted at `/work`. Claude Code and aider both read this fi
 - No `gh`, `kubectl`, `k3d` or `docker`. Deploys run elsewhere.
 
 Say which checks you ran, and which still need a run on the user's machine.
+
+## Goose only: architect and editor
+
+If you are goose, you are the architect: you read the code, decide the change, review it and commit.
+A cheaper editor model writes the edits.
+
+1. Read what you need and decide the exact change: which files, what to change and why.
+2. Hand the edits to a subagent with the `delegate` tool. Give it the file paths and precise instructions,
+   so it does no design work of its own. Independent files can go to parallel subagents.
+3. Review the result yourself (`git diff`), run the checks above, and send fixes back to a subagent
+   if needed. Small fixes (a line or two) you may make yourself.
+4. Commit following the git rules above.
+
+If `delegate` is not available (it only works with `GOOSE_MODE=auto`), make the edits yourself and say so.
+Shared skills are in `/skills`: read `/skills/<name>/SKILL.md` when one fits the task.

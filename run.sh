@@ -189,6 +189,12 @@ fi
 if grep -qF './state/goose:' "${job_files[@]}"; then
   mkdir -p "$job_dir/state/goose"
 fi
+# Same for global hints mounted inside goose's home (code-architect); Docker
+# would create the missing .config folders as root
+if grep -qF ':/home/agent/.config/goose/.goosehints' "${job_files[@]}"; then
+  mkdir -p "$job_dir/state/goose/.config/goose"
+  [[ -e "$job_dir/state/goose/.config/goose/.goosehints" ]] || : > "$job_dir/state/goose/.config/goose/.goosehints"
+fi
 # Claude Code jobs mount state/.claude (dir) and state/claude.json (file);
 # a missing file would otherwise become a root-owned directory
 if grep -qF './state/claude.json' "${job_files[@]}"; then

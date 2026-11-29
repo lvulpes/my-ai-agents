@@ -1,0 +1,34 @@
+services:
+  # Build-only: provides `FROM base` for the job image
+  goose-base:
+    build: ../../images/goose
+    image: my-ai-agents/goose:local
+    scale: 0
+
+  code-architect:
+    build:
+      context: .
+      additional_contexts:
+        base: service:goose-base
+    image: my-ai-agents/code-architect-goose:local
+    # Image entrypoint is `goose`; default to an interactive session.
+    # Override per run, e.g. ./run.sh code-architect --tool goose -- run -t "..."
+    command: ["session"]
+    environment:
+      GOOSE_PROVIDER: ${GOOSE_PROVIDER:-openrouter}
+      # Architect: plans, reviews and commits. With OpenRouter a `vendor/model` slug
+      GOOSE_MODEL: ${MODEL:?set MODEL_GOOSE in .env or pass --model}
+      # Editor: goose has no architect switch, so the architect hands each edit to a
+      # subagent (`delegate` tool, see CLAUDE.md) that runs on this model, same provider.
+      # Never pass it empty: goose would take "" as the model name.
+      GOOSE_SUBAGENT_MODEL: ${EDITOR_MODEL_GOOSE:-${MODEL}}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      # Subagents only run in auto mode (goose docs), so the editor split needs it.
+      # smart_approve asks before risky commands, but then the architect edits itself.
+      GOOSE_MODE: ${GOOSE_MODE:-auto}
+    volumes:
+      - ./state/goose:/home/agent:z
+      # Job instructions (git rules, tools) as goose's global hints, outside the target repo
+      - ./CLAUDE.md:/home/agent/.config/goose/.goosehints:ro,z
+      - ../../skills:/skills:ro,z

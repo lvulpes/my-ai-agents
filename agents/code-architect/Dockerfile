@@ -1,6 +1,7 @@
-# Dev tooling for code-architect, on top of either tool base (aider or claude-code).
-# The bases differ (aider: Python, user `agent`; claude-code: Node, user `node`),
-# but both are Debian with uid 1000, so this file only uses apt and `USER 1000`.
+# Dev tooling for code-architect, on top of any tool base (aider, claude-code or goose).
+# The bases differ (aider: Python, user `agent`; claude-code: Node, user `node`;
+# goose: plain Debian, user `agent`), but all are Debian with uid 1000, so this file
+# only uses apt and `USER 1000`. python3 comes from apt, so goose's base needs nothing extra.
 # No gh, kubectl or docker: PRs and deploys stay with the user.
 FROM base
 
