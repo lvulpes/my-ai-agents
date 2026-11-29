@@ -12,7 +12,7 @@ run.sh                              launcher
 | Job | Tools | Default model | Data (rw) | Read-only |
 |---|---|---|---|---|
 | `recipe` | **aider** (architect) or claude-code | aider: `gemini/gemini-3.8-flash`, edits by `groq/openai/gpt-oss-120b`; claude-code: `sonnet` | `workspace/` | instructions (`GEMINI.md`, `.gemini/system.md`) |
-| `code-architect` | **aider** (architect) or claude-code, + python/uv, shellcheck/yamllint, helm, jq/curl | aider: `openrouter/google/gemini-3.1-pro-preview`, edits by `openrouter/deepseek/deepseek-v3.2`; claude-code: `opus` | `$WORKSPACE_DIR` | `CLAUDE.md` (git rules: you commit and push) |
+| `code-architect` | **aider** (architect), goose (architect via subagents) or claude-code, + python/uv, shellcheck/yamllint, helm, jq/curl | aider: `openrouter/google/gemini-3.1-pro-preview`, edits by `openrouter/deepseek/deepseek-v3.2`; goose: `google/gemini-3.1-pro-preview` via OpenRouter, edits by `deepseek/deepseek-v3.2`; claude-code: `opus` | `$WORKSPACE_DIR` | `CLAUDE.md` (git rules: you commit and push) |
 | `network-forensics` | **goose** or aider, + tshark/tcpdump (read-only, no capture), python (scapy, pyshark, dpkt, pandas, ja4plus) | goose: `openai/gpt-oss-120b` via OpenRouter; aider: `openrouter/openai/gpt-oss-120b` | `cases/` | `evidence/` (pcaps), `.goosehints` (goose brief) |
 | `literature-review` | **goose** or claude-code, + poppler-utils (pdfinfo/pdftotext), qpdf, exiftool | goose: `openai/gpt-oss-120b` via OpenRouter; claude-code: `sonnet` | `workspace/<project>/` (summaries, text versions of PDFs; one folder per project proposal) | `$PAPERS_DIR` or `papers/` (PDFs, `.md`/`.txt`), `INSTRUCTIONS.md` (brief for both tools) |
 | `reverse-engineering` | **goose** or claude-code, + REA/Ghidra, binwalk/unblob, binutils | goose: `openai/gpt-oss-120b` via OpenRouter; claude-code: `opus` | `cases/` | `evidence/` (firmware, binaries, CTF files), `INSTRUCTIONS.md` (brief for both tools) |
@@ -38,6 +38,9 @@ Single-tool jobs use `MODEL=`. `--model` overrides it for one run.
 - goose: provider and model are separate — set `GOOSE_PROVIDER=` (e.g. `groq`) in `.env`, the model with `MODEL_GOOSE=`/`MODEL=`/`--model`, and the provider key (`GROQ_API_KEY`, ...) in `.env`.
   With `GOOSE_PROVIDER=openrouter` (`OPENROUTER_API_KEY`), one key reaches many vendors and `--model` takes any OpenRouter slug
   (`vendor/model`, see openrouter.ai/models). The model must support tool calling, or goose can't run commands.
+  Goose has no architect switch (its old lead/worker and `/plan` modes were removed). In `code-architect` the main model
+  (`MODEL_GOOSE=`) plans and hands each edit to a subagent that runs on `EDITOR_MODEL_GOOSE=` (goose's `GOOSE_SUBAGENT_MODEL`,
+  same provider). The job's `CLAUDE.md` tells it to work that way. Subagents need `GOOSE_MODE=auto`, which is that job's default.
 
 ## Usage
 
@@ -49,6 +52,7 @@ cp agents/<job>/.env.example agents/<job>/.env   # then fill in the keys
 ./run.sh code-architect --tool claude-code
 ./run.sh code-architect --tool claude-code --model sonnet
 ./run.sh code-architect --model openrouter/moonshotai/kimi-k2.7-code
+./run.sh code-architect --tool goose               # architect + editor subagents via OpenRouter
 ./run.sh network-forensics                       # goose (default)
 ./run.sh network-forensics --tool aider
 ./run.sh network-forensics --build               # rebuild the image first (after Dockerfile changes)
@@ -88,7 +92,7 @@ which attaches the job to that network as well. The network must exist first, so
 ## Rules
 
 - Secrets live only in `agents/<job>/.env` (gitignored). Tool logins and state live in `agents/<job>/state/` (gitignored), never in the data folder.
-  In multi-tool jobs aider uses `state/aider/` and Claude Code `state/.claude/` + `state/claude.json`.
+  In multi-tool jobs aider uses `state/aider/`, goose `state/goose/` and Claude Code `state/.claude/` + `state/claude.json`.
 - Containers run as uid 1000 with `cap_drop: ALL` and `no-new-privileges`. They never get the Docker socket, `$HOME` or `/`.
 - Evidence is always mounted `:ro`.
 - One exception: `network-debugging` gets `NET_RAW` and runs without `no-new-privileges`, so that nmap and arping (and only those, via file capabilities) can use raw sockets.
