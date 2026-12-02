@@ -60,8 +60,14 @@ Always read a paper as text (`.md` or `.txt`), never the PDF itself. For each pa
 3. Otherwise convert the PDF once, then read the `.txt`:
    `mkdir -p /work/workspace/<project>/text && pdftotext -layout /work/papers/<name>.pdf /work/workspace/<project>/text/<name>.txt`
 
-Open the PDF only for what text cannot show: a figure (`pdftoppm`) or page numbers
+Open the PDF only for what text cannot show: figures, tables and equations (render with
+`pdftoppm -png -r 100 -f N -l N`, or read the page range of the PDF), and page numbers
 (pdftotext marks each new page with a form feed `\f`; `pdftotext -f N -l N` gives one page).
+Take numbers from tables and results figures from the rendered PDF page, not from the text.
+Some PDFs carry a hidden second text layer (e.g. an earlier "FOR PEER REVIEW ... of 21"
+version), which makes pdftotext output show duplicated, interleaved text on those pages.
+Check with `grep -c "PEER REVIEW"` or by comparing the page numbers. If so, use
+`pdftotext -layout` and verify anything important against the rendered page.
 If the `.txt` is empty or garbled, the PDF may be broken: check it with `qpdf --check`.
 
 ## Reading without wasting tokens
